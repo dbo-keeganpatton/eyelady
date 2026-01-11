@@ -45,7 +45,7 @@ export default function Ail8d3() {
         setLocationError('Location timeout — using approximate position.');
         setLocationReady(true);
       }
-    }, 5000);
+    }, 10000);
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -82,7 +82,7 @@ export default function Ail8d3() {
         // Location times out at 5 seconds and I try 
         // to keep cache for 30 minutes
         enableHighAccuracy: false,
-        timeout: 5000,
+        timeout: 10000,
         maximumAge: 300000,
       }
     );
