@@ -1,128 +1,61 @@
-import EyeLadyText from "@/components/eyeladyText";
 import FrontPageVideo from "@/components/frontPageVideo";
-import SpinningCube from "@/components/spinningCube";
 import Image from "next/image";
 
-
+const TEAM = [
+  { src: "/byron.png", name: "Byron" },
+  { src: "/jodey.png", name: "Jodey" },
+  { src: "/anthony.png", name: "Anthony" },
+  { src: "/chad.png", name: "Chad" },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col w-screen">
+    <div className="flex flex-col gap-6 px-4 py-6 lg:px-10 lg:py-8 w-full max-w-5xl mx-auto">
 
-      {/**************************************
-        * TODO: Banner should be moved to a  *
-        * standalone component at some point *
-      **************************************/}
-      {/* Top Banner BEGIN */}
-      <div>
-        <div className="flex lg:m-4 m-2 border items-center border-blue-500/20 bg-white/5 backdrop-blur-sm backdrop-saturate-140 rounded-sm shadow-lg shadow-neutral-500/20">
-          <SpinningCube color="#3B82F6" size={50} />
-          <h1 className="lg:text-2xl text-sm font-mono text-blue-500"> $EYELADY </h1>
+      {/* Hero Video */}
+      <section className="w-full aspect-video border border-blue-500/20 rounded-sm shadow-xl shadow-black/60 overflow-hidden hover:border-blue-500/40 transition-colors duration-300">
+        <FrontPageVideo />
+      </section>
 
-
-          <div className="flex mr-2 w-30 gap-2 opacity-10 ml-auto">
-            <a href="/map">
+      {/* Team */}
+      <section>
+        <p className="font-mono text-xs text-blue-500/50 tracking-widest uppercase mb-3">
+          <span className="text-blue-500/25">// </span>Riders
+        </p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          {TEAM.map(({ src, name }) => (
+            <div
+              key={name}
+              className="group relative overflow-hidden border border-white/5 rounded-sm hover:border-blue-500/30 transition-all duration-500"
+            >
               <Image
-                src="/gps.svg"
-                width={50}
-                height={50}
-                alt="map"
+                src={src}
+                width={400}
+                height={400}
+                alt={name}
+                className="w-full h-auto grayscale opacity-45 group-hover:grayscale-0 group-hover:opacity-95 transition-all duration-700"
               />
-            </a>
-
-            <a href="/video">
-              <Image
-                src="/video-camera-svgrepo-com.svg"
-                width={50}
-                height={50}
-                alt="videos"
-              />
-            </a>
-
-            <a href="/ail8d3">
-              <Image
-                src="/robot-thin-svgrepo-com.svg"
-                width={50}
-                height={50}
-                alt="ail8d3"
-              />
-            </a>
-
-
-          </div>
-
+              <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                <p className="font-mono text-xs text-white/80">{name}</p>
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
-      {/* Top Banner END */}
+      </section>
 
-
-
-      {/* Central Container BEGIN */}
-      <div className="w-full flex flex-col justify-center">
-
-        <div className="ml-5 mr-5 lg:ml-20 lg:mr-20 border border-blue-500/20 backdrop-blur-sm backdrop-saturate-150 text-md rounded-sm shadow-lg hover:border-blue-500/40 hover:scale-101 transition-transform duration-300">
-          <div className="aspect-video border-2 border-white/5"> <FrontPageVideo />  </div>
-        </div>
-
-        <div className="mr-3 ml-3">
-
-
-          {/* Fixed translucent background images */}
-          <div className="flex justify-center">
-            <div className="backdrop-blur-sm backdrop-saturate-100 rounded-sm shadow-lg opacity-30 lg:opacity-10 hover:opacity-100 transition-opacity duration-1000">
-              <Image
-                src="/byron.png"
-                width={130}
-                height={130}
-                alt="byron"
-                className="w-full h-auto rounded-sm p-1 opacity-30"
-              />
-            </div>
-
-            <div className="backdrop-blur-sm backdrop-saturate-100 rounded-sm shadow-lg opacity-30 lg:opacity-10 hover:opacity-100 transition-opacity duration-1000">
-              <Image
-                src="/jodey.png"
-                width={200}
-                height={200}
-                alt="jody"
-                className="w-full h-auto rounded-sm p-1 opacity-30"
-              />
-            </div>
-
-            <div className="backdrop-blur-sm backdrop-saturate-100 rounded-sm shadow-lg opacity-30 lg:opacity-10 hover:opacity-100 transition-opacity duration-1000">
-              <Image
-                src="/anthony.png"
-                width={140}
-                height={140}
-                alt="anthony"
-                className="w-full h-auto rounded-sm p-1 opacity-30"
-              />
-            </div>
-
-
-            <div className="backdrop-blur-sm backdrop-saturate-100 rounded-sm shadow-lg opacity-30 lg:opacity-10 hover:opacity-100 transition-opacity duration-1000">
-              <Image
-                src="/chad.png"
-                width={130}
-                height={130}
-                alt="chad"
-                className="w-full h-auto rounded-sm p-1 opacity-30"
-              />
-            </div>
-          </div>
-
-          {/* Captions Text */}
-          <div className="border border-blue-500/20 backdrop-blur-sm backdrop-saturate-150 text-md p-1 m-2 rounded-sm shadow-lg hover:border-yellow-500 hover:scale-101 transition-transform duration-300">
-            <EyeLadyText />
-          </div>
-
-
-        </div>
-      </div>
-      {/* Central Container END */}
+      {/* Transmission */}
+      <section className="border border-blue-500/10 rounded-sm p-4 hover:border-yellow-500/30 transition-colors duration-500 bg-black/20">
+        <p className="font-mono text-xs text-blue-500/50 tracking-widest uppercase mb-3">
+          <span className="text-blue-500/25">// </span>Transmission
+        </p>
+        <p className="font-mono text-xs text-white/50 leading-relaxed">
+          If I catch you here again, you&apos;ll have hell to pay. Yes or No?&nbsp;
+          Baby needs smearnaise and slop. Sounding rods coming to a shop near your local..&nbsp;
+          Fuk lej crawfish back in stock FY28 Q2. Computer technology dissolution has occurred,&nbsp;
+          please flush all affected memory. Welcome to the end.
+        </p>
+      </section>
 
     </div>
-
   );
-
 }

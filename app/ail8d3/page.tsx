@@ -2,105 +2,54 @@
 
 import { useEffect, useState } from 'react';
 import SpinningCube from '@/components/spinningCube';
-import Image from 'next/image';
-import Link from 'next/link';
+
+const FALLBACK = { lat: 36.3729, lng: -94.2088 };
+
+type LocationStatus = 'acquiring' | 'ok' | 'fallback';
 
 export default function Ail8d3() {
   const [input, setInput] = useState('');
   const [response, setResponse] = useState('');
   const [loading, setLoading] = useState(false);
-
   const [userLat, setUserLat] = useState<number | null>(null);
   const [userLng, setUserLng] = useState<number | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
-  const [locationReady, setLocationReady] = useState(false);
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>('acquiring');
 
-  /* -----------------------------
-     Fallback location (NWA)
-     ----------------------------- */
-  const FALLBACK_LOCATION = {
-    lat: 36.3729,
-    lng: -94.2088,
-  };
-
-  /* -----------------------------
-     Acquire user location on mount
-     ----------------------------- */
   useEffect(() => {
     if (!navigator.geolocation) {
-      console.warn('Geolocation not supported. Using fallback.');
-      setUserLat(FALLBACK_LOCATION.lat);
-      setUserLng(FALLBACK_LOCATION.lng);
-      setLocationError('Location unavailable — using approximate position.');
-      setLocationReady(true);
+      setUserLat(FALLBACK.lat);
+      setUserLng(FALLBACK.lng);
+      setLocationStatus('fallback');
       return;
     }
 
-    // Set a manual timeout to ensure fallback happens
-    const timeoutId = setTimeout(() => {
-      if (!locationReady) {
-        console.warn('Geolocation timeout - using fallback');
-        setUserLat(FALLBACK_LOCATION.lat);
-        setUserLng(FALLBACK_LOCATION.lng);
-        setLocationError('Location timeout — using approximate position.');
-        setLocationReady(true);
-      }
+    const timer = setTimeout(() => {
+      setUserLat(FALLBACK.lat);
+      setUserLng(FALLBACK.lng);
+      setLocationStatus('fallback');
     }, 10000);
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        clearTimeout(timeoutId);
+        clearTimeout(timer);
         setUserLat(pos.coords.latitude);
         setUserLng(pos.coords.longitude);
-        setLocationError(null);
-        setLocationReady(true);
-        console.log('Location acquired:', pos.coords.latitude, pos.coords.longitude);
+        setLocationStatus('ok');
       },
-      (err) => {
-        clearTimeout(timeoutId);
-        console.warn('Geolocation error:', err.message, 'Code:', err.code);
-
-        // Use fallback for any error
-        setUserLat(FALLBACK_LOCATION.lat);
-        setUserLng(FALLBACK_LOCATION.lng);
-
-        // More specific error messages
-        let errorMsg = 'Location unavailable — using approximate position.';
-        if (err.code === 1) {
-          errorMsg = 'Location permission denied — using approximate position.';
-        } else if (err.code === 2) {
-          errorMsg = 'Location unavailable — using approximate position.';
-        } else if (err.code === 3) {
-          errorMsg = 'Location timeout — using approximate position.';
-        }
-
-        setLocationError(errorMsg);
-        setLocationReady(true);
+      () => {
+        clearTimeout(timer);
+        setUserLat(FALLBACK.lat);
+        setUserLng(FALLBACK.lng);
+        setLocationStatus('fallback');
       },
-      {
-        // I guess firefox freaks out with high accuracy
-        // Location times out at 5 seconds and I try 
-        // to keep cache for 30 minutes
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 300000,
-      }
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
     );
 
-    // Cleanup
-    return () => clearTimeout(timeoutId);
+    return () => clearTimeout(timer);
   }, []);
 
-  /* -----------------------------
-     Send prompt to Gemini API
-     ----------------------------- */
   const sendPrompt = async () => {
-    if (!input.trim()) return;
-
-    if (!locationReady || userLat === null || userLng === null) {
-      setResponse('Waiting for location...');
-      return;
-    }
+    if (!input.trim() || userLat === null || userLng === null) return;
 
     setLoading(true);
     setResponse('');
@@ -109,95 +58,72 @@ export default function Ail8d3() {
       const res = await fetch('/api/gemini', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: input,
-          userLat,
-          userLng,
-        }),
+        body: JSON.stringify({ prompt: input, userLat, userLng }),
       });
 
       const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Request failed.');
-      }
-
+      if (!res.ok) throw new Error(data.error || 'Request failed.');
       setResponse(data.text);
     } catch (err: any) {
-      setResponse(`Error: ${err.message}`);
+      setResponse(`> error: ${err.message}`);
     } finally {
       setLoading(false);
     }
   };
 
+  const locationReady = locationStatus !== 'acquiring';
+
+  const locationLine =
+    locationStatus === 'acquiring' ? '> acquiring location...' :
+    locationStatus === 'ok'        ? `> ${userLat?.toFixed(4)}, ${userLng?.toFixed(4)}` :
+                                     '> approximate position';
+
   return (
-    <div className="p-6 max-w-xl mx-auto space-y-4">
-      {/* Header */}
-      <div className="flex justify-center items-center gap-4">
-        <SpinningCube color="#3B82F6" size={100} />
-        <h1 className="text-blue-500 font-mono text-2xl font-bold">
-          AiL8d3
-        </h1>
-        <SpinningCube color="#3B82F6" size={100} />
-      </div>
+    <div className="flex-1 flex flex-col items-center justify-start px-4 py-10 lg:py-16">
+      <div className="w-full max-w-lg flex flex-col gap-5">
 
-      {/* Location Status */}
-      {!locationReady && (
-        <p className="text-yellow-400 text-sm font-mono text-center">
-          Acquiring location...
-        </p>
-      )}
-
-      {locationReady && locationError && (
-        <p className="text-orange-400 text-sm font-mono text-center">
-          {locationError}
-        </p>
-      )}
-
-      {locationReady && !locationError && (
-        <p className="text-green-400 text-xs font-mono text-center opacity-60">
-          Location acquired: {userLat?.toFixed(4)}, {userLng?.toFixed(4)}
-        </p>
-      )}
-
-      {/* Input */}
-      <textarea
-        className="w-full border border-red-500/50 backdrop-blur-sm backdrop-saturate-150 text-md p-1 m-2 rounded-sm shadow-2xl shadow-blue-500/50 hover:border-yellow-500 transition-transform duration-300"
-        rows={4}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        placeholder="Ask something..."
-      />
-
-      {/* Submit */}
-      <button
-        onClick={sendPrompt}
-        disabled={loading || !locationReady}
-        className="w-full border border-blue-500/50 backdrop-blur-lg backdrop-saturate-150 text-md p-1 m-2 rounded-sm shadow-2xl shadow-blue-500/50 hover:border-yellow-500 transition-transform duration-300 disabled:opacity-50"
-      >
-        {loading ? 'Thinking…' : locationReady ? 'Send' : 'Waiting for location...'}
-      </button>
-
-      {/* Response */}
-      {response && (
-        <div className="border border-red-500/50 backdrop-blur-sm backdrop-saturate-150 text-md p-2 m-2 rounded-sm shadow-2xl shadow-blue-500/50 transition-transform duration-300 whitespace-pre-wrap">
-          {response}
+        {/* Header */}
+        <div className="flex items-center justify-center gap-5">
+          <SpinningCube color="#3B82F6" size={44} speed={0.6} />
+          <div className="text-center">
+            <h1 className="font-mono text-2xl font-bold text-blue-500 tracking-widest">AiL8d3</h1>
+            <p className="font-mono text-xs text-white/25 mt-1">{locationLine}</p>
+          </div>
+          <SpinningCube color="#3B82F6" size={44} speed={0.6} />
         </div>
-      )}
 
-      {/* Home Link */}
-      <div className="flex justify-center items-center pt-4">
-        <Link
-          href="/"
-          className="relative w-10 h-10 border border-blue-500/20 opacity-80 bg-white/5 backdrop-blur-sm rounded-sm shadow-lg shadow-neutral-500/20 transition-transform duration-300 hover:scale-110 hover:opacity-100"
+        {/* Input */}
+        <textarea
+          className="w-full bg-black/50 border border-blue-500/20 rounded-sm p-3 font-mono text-sm text-white/80 placeholder-white/20 resize-none focus:outline-none focus:border-blue-500/50 transition-colors duration-200"
+          rows={4}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="> enter query..."
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendPrompt();
+          }}
+        />
+
+        {/* Submit */}
+        <button
+          onClick={sendPrompt}
+          disabled={loading || !locationReady}
+          className="w-full py-2 px-4 font-mono text-sm border border-blue-500/25 rounded-sm bg-blue-500/5 text-blue-400/80 hover:bg-blue-500/12 hover:border-blue-500/55 hover:text-blue-400 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
         >
-          <Image
-            src="/homepage-svgrepo-com.svg"
-            alt="home"
-            width={50}
-            height={50}
-          />
-        </Link>
+          {loading ? '> processing...' : !locationReady ? '> standby...' : '> transmit  [⌘↵]'}
+        </button>
+
+        {/* Response */}
+        {response && (
+          <div className="border border-blue-500/15 rounded-sm bg-black/40 overflow-hidden">
+            <div className="px-3 py-1.5 border-b border-blue-500/10 flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-blue-500/60 animate-pulse" />
+              <p className="font-mono text-xs text-blue-500/40">AiL8d3</p>
+            </div>
+            <p className="font-mono text-xs text-white/60 leading-relaxed whitespace-pre-wrap p-3">{response}</p>
+          </div>
+        )}
+
       </div>
     </div>
   );
