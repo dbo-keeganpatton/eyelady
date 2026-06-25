@@ -6,6 +6,14 @@ const TEAM = [
   { src: "/jodey.png", name: "Jodey" },
   { src: "/anthony.png", name: "Anthony" },
   { src: "/chad.png", name: "Chad" },
+  { src: "/connor.png", name: "Connor" },
+  { src: "/jake.png", name: "Jake" },
+  { src: "/junior.png", name: "Junior" },
+  { src: "/kyle.png", name: "Kyle" },
+  { src: "/taylor.png", name: "Taylor" },
+  { src: "/todd.png", name: "Todd" },
+  { src: "/will.png", name: "Will" },
+  { src: "/texas_tank.png", name: "Texas Tank" },
 ];
 
 export default function Home() {
@@ -22,18 +30,18 @@ export default function Home() {
         <p className="font-mono text-xs text-blue-500/50 tracking-widest uppercase mb-3">
           <span className="text-blue-500/25">// </span>Riders
         </p>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
           {TEAM.map(({ src, name }) => (
             <div
               key={name}
-              className="group relative overflow-hidden border border-white/5 rounded-sm hover:border-blue-500/30 transition-all duration-500"
+              className="group relative flex-none w-28 h-40 overflow-hidden border border-white/5 rounded-sm hover:border-blue-500/30 transition-all duration-500"
             >
               <Image
                 src={src}
-                width={400}
-                height={400}
+                fill
+                sizes="112px"
                 alt={name}
-                className="w-full h-auto grayscale opacity-45 group-hover:grayscale-0 group-hover:opacity-95 transition-all duration-700"
+                className="object-cover grayscale opacity-45 group-hover:grayscale-0 group-hover:opacity-95 transition-all duration-700"
               />
               <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                 <p className="font-mono text-xs text-white/80">{name}</p>
