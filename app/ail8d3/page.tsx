@@ -61,9 +61,16 @@ export default function Ail8d3() {
         body: JSON.stringify({ prompt: input, userLat, userLng }),
       });
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Request failed.');
-      setResponse(data.text);
+      const raw = await res.text();
+      let data: { error?: string; text?: string } | null = null;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        // Non-JSON body (proxy/host error page, crash, etc.)
+      }
+      if (!data) throw new Error(`HTTP ${res.status} ${res.statusText} (non-JSON response)`);
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      setResponse(data.text ?? "");
     } catch (err: any) {
       setResponse(`> error: ${err.message}`);
     } finally {
