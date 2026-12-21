@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -11,6 +11,25 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "Eyelady Skateboards",
   description: "All others are dissolved",
+  metadataBase: new URL("https://eyelady.net"),
+  openGraph: {
+    title: "Eyelady Skateboards",
+    description: "All others are dissolved",
+    url: "/",
+    siteName: "Eyelady Skateboards",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Eyelady Skateboards",
+    description: "All others are dissolved",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#050505",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -29,9 +48,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="absolute inset-0 bg-black/65" />
         </div>
 
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-3 focus:py-2 focus:bg-black focus:text-blue-400 font-mono text-xs"
+        >
+          Skip to content
+        </a>
+
         <Navbar />
 
-        <main className="flex-1 flex flex-col">
+        <main id="main" className="flex-1 flex flex-col">
           {children}
         </main>
       </body>

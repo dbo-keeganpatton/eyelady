@@ -27,10 +27,15 @@ export default function Home() {
 
       {/* Team */}
       <section>
-        <p className="font-mono text-xs text-blue-500/50 tracking-widest uppercase mb-3">
-          <span className="text-blue-500/25">// </span>Riders
+        <p className="font-mono text-xs text-blue-400/70 tracking-widest uppercase mb-3">
+          <span aria-hidden="true" className="text-blue-500/40">{"// "}</span>Riders
         </p>
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <div
+          role="region"
+          aria-label="Riders"
+          tabIndex={0}
+          className="flex gap-2 overflow-x-auto pb-2 scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+        >
           {TEAM.map(({ src, name }) => (
             <div
               key={name}
@@ -43,7 +48,7 @@ export default function Home() {
                 alt={name}
                 className="object-cover grayscale opacity-45 group-hover:grayscale-0 group-hover:opacity-95 transition-all duration-700"
               />
-              <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 bg-gradient-to-t from-black/80 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+              <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 bg-gradient-to-t from-black/80 to-transparent [@media(hover:hover)]:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
                 <p className="font-mono text-xs text-white/80">{name}</p>
               </div>
             </div>
@@ -53,10 +58,10 @@ export default function Home() {
 
       {/* Transmission */}
       <section className="border border-blue-500/10 rounded-sm p-4 hover:border-yellow-500/30 transition-colors duration-500 bg-black/20">
-        <p className="font-mono text-xs text-blue-500/50 tracking-widest uppercase mb-3">
-          <span className="text-blue-500/25">// </span>Transmission
+        <p className="font-mono text-xs text-blue-400/70 tracking-widest uppercase mb-3">
+          <span aria-hidden="true" className="text-blue-500/40">{"// "}</span>Transmission
         </p>
-        <p className="font-mono text-xs text-white/50 leading-relaxed">
+        <p className="font-mono text-xs text-white/70 leading-relaxed">
           If I catch you here again, you&apos;ll have hell to pay. Yes or No?&nbsp;
           Baby needs smearnaise and slop. Sounding rods coming to a shop near your local..&nbsp;
           Fuk lej crawfish back in stock FY28 Q2. Computer technology dissolution has occurred,&nbsp;

@@ -41,12 +41,12 @@ export default function Video() {
       <div className="lg:w-56 border-t lg:border-t-0 lg:border-l border-blue-500/15 flex flex-col shrink-0 overflow-y-auto">
         <div className="px-4 py-3 border-b border-blue-500/15 shrink-0">
           <p className="font-mono text-xs text-blue-500/50 tracking-widest uppercase">
-            <span className="text-blue-500/25">// </span>Catalog
+            <span className="text-blue-500/25">{"// "}</span>Catalog
           </p>
         </div>
         {VIDEOS.map((v, i) => (
           <button
-            key={i}
+            key={v.url}
             onClick={() => setSelected(i)}
             className={`w-full text-left px-4 py-2.5 font-mono text-xs border-b border-blue-500/8 transition-all duration-150 flex items-center gap-2.5 shrink-0 ${
               i === selected

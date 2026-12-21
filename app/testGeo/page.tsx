@@ -1,5 +1,5 @@
 "use client"
-import React, { useState } from "react";
+import { useState } from "react";
 
 export default function TestGeolocation() {
   const [userLocation, setUserLocation] = useState<{
@@ -29,7 +29,6 @@ export default function TestGeolocation() {
       );
     } else {
       const errorMsg = "Geolocation is not supported by this browser";
-      console.log(errorMsg);
       setMessage(errorMsg);
       setMessageType("error");
     }

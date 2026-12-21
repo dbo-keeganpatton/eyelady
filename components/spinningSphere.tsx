@@ -36,6 +36,8 @@ export default function SpinningSphere({
     const dz = 2.2;
     let angle = 0;
     let last = performance.now();
+    let raf = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const clear = () => {
       ctx.clearRect(0, 0, size, size);
@@ -142,15 +144,17 @@ export default function SpinningSphere({
         }
       }
 
-      requestAnimationFrame(frame);
+      if (!reduceMotion) raf = requestAnimationFrame(frame);
     };
 
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
   }, [size, color, speed, segments]);
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       style={{ width: size, height: size }}
       className={`shrink-0 select-none pointer-events-none ${className}`}
     />

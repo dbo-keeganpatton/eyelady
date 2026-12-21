@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SpinningCube from '@/components/spinningCube';
 
 const FALLBACK = { lat: 36.3729, lng: -94.2088 };
@@ -15,22 +15,30 @@ export default function Ail8d3() {
   const [userLng, setUserLng] = useState<number | null>(null);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('acquiring');
 
+  const abortRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
-    if (!navigator.geolocation) {
+    let settled = false;
+
+    const applyFallback = () => {
+      if (settled) return;
+      settled = true;
       setUserLat(FALLBACK.lat);
       setUserLng(FALLBACK.lng);
       setLocationStatus('fallback');
+    };
+
+    if (!navigator.geolocation) {
+      applyFallback();
       return;
     }
 
-    const timer = setTimeout(() => {
-      setUserLat(FALLBACK.lat);
-      setUserLng(FALLBACK.lng);
-      setLocationStatus('fallback');
-    }, 10000);
+    const timer = setTimeout(applyFallback, 10000);
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (settled) return;
+        settled = true;
         clearTimeout(timer);
         setUserLat(pos.coords.latitude);
         setUserLng(pos.coords.longitude);
@@ -38,18 +46,32 @@ export default function Ail8d3() {
       },
       () => {
         clearTimeout(timer);
-        setUserLat(FALLBACK.lat);
-        setUserLng(FALLBACK.lng);
-        setLocationStatus('fallback');
+        applyFallback();
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
     );
 
-    return () => clearTimeout(timer);
+    return () => {
+      settled = true;
+      clearTimeout(timer);
+    };
   }, []);
 
+  // Abort any in-flight request on unmount.
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+    },
+    [],
+  );
+
   const sendPrompt = async () => {
-    if (!input.trim() || userLat === null || userLng === null) return;
+    if (loading || !input.trim() || userLat === null || userLng === null) return;
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setLoading(true);
     setResponse('');
@@ -59,6 +81,7 @@ export default function Ail8d3() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: input, userLat, userLng }),
+        signal: controller.signal,
       });
 
       const raw = await res.text();
@@ -71,10 +94,14 @@ export default function Ail8d3() {
       if (!data) throw new Error(`HTTP ${res.status} ${res.statusText} (non-JSON response)`);
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       setResponse(data.text ?? "");
-    } catch (err: any) {
-      setResponse(`> error: ${err.message}`);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setResponse(`> error: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -101,6 +128,8 @@ export default function Ail8d3() {
 
         {/* Input */}
         <textarea
+          aria-label="Query"
+          maxLength={1000}
           className="w-full bg-black/50 border border-blue-500/20 rounded-sm p-3 font-mono text-sm text-white/80 placeholder-white/20 resize-none focus:outline-none focus:border-blue-500/50 transition-colors duration-200"
           rows={4}
           value={input}
@@ -127,7 +156,7 @@ export default function Ail8d3() {
               <div className="w-1.5 h-1.5 rounded-full bg-blue-500/60 animate-pulse" />
               <p className="font-mono text-xs text-blue-500/40">AiL8d3</p>
             </div>
-            <p className="font-mono text-xs text-white/60 leading-relaxed whitespace-pre-wrap p-3">{response}</p>
+            <p role="status" aria-live="polite" className="font-mono text-xs text-white/60 leading-relaxed whitespace-pre-wrap p-3">{response}</p>
           </div>
         )}
 

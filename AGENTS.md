@@ -1,0 +1,59 @@
+# AGENTS.md
+
+## Overview
+Marketing/community site for Eyelady Skateboards (eyelady.net). Pages: home (hero video + rider grid), embedded Google My Maps of NWA skate spots, videos, and "AiL8d3" — a chat page backed by a Gemini API route that is grounded on a local KML file of skate spots near the user's geolocation.
+
+## Tech stack
+- Next.js `^16.1.1` (App Router, `output: 'standalone'`), React `19.2.1`, TypeScript `^5` (`strict`)
+- Tailwind CSS `^4` via `@tailwindcss/postcss` (`app/globals.css`, no tailwind config file)
+- `@google/generative-ai ^0.24.1` (Gemini), `xml2js ^0.6.2` (KML parsing)
+- ESLint 9 flat config (`eslint.config.mjs`: `eslint-config-next` core-web-vitals + typescript; note config pkg is pinned `16.0.8`)
+- Node 20 (Dockerfile uses `node:20-alpine`). npm (`package-lock.json`). `flake.nix` is an unused "hello" stub.
+
+## Directory layout
+- `app/` — routes: `page.tsx` (home), `map/`, `video/`, `ail8d3/` (chat UI, client), `testGeo/` (geolocation debug page), `api/gemini/route.ts` (POST), `layout.tsx`, `globals.css`
+- `components/` — `Navbar`, `frontPageVideo`, `eyeladyText`, `spinningCube`, `spinningSphere`, `igViewer` (marked DEPRECATED, unused)
+- `lib/` — `geo.ts` (`distanceKm`, haversine), `parseKml.ts` (`loadNwaSpots`, `MapLocation` type)
+- `data/nwa_spots.kml` — spot data read at request time from `process.cwd()/data`
+- `public/` — rider photos, SVG icons, `ps2.png` background
+- `.github/workflows/deploy.yml` — Heroku deploy
+
+## Commands
+| Task | Command | Status |
+|---|---|---|
+| Install | `npm install` (Dockerfile uses `npm install`; `npm ci` also viable with the lockfile) | |
+| Dev | `npm run dev` | exists |
+| Build | `npm run build` | exists |
+| Start (prod) | `npm start` (see gotcha re: standalone) | exists |
+| Lint | `npm run lint` (runs bare `eslint`) | exists; **currently fails, 9 errors** |
+| Typecheck | `npx tsc --noEmit` (no npm script) | passes |
+There is no test runner/script.
+
+## Conventions observed
+- Import via `@/` alias (maps to repo root), e.g. `@/components/Navbar`, `@/lib/geo`.
+- Server components by default; `"use client"` only where hooks/browser APIs are needed (Navbar, ail8d3, video, testGeo, spinning shapes). Quote style for the directive varies.
+- Components: default exports, filenames mostly camelCase (`frontPageVideo.tsx`) with `Navbar.tsx` as PascalCase exception. Props typed with inline `type XProps`.
+- Styling: Tailwind utility classes inline; recurring look is `font-mono text-xs tracking-widest uppercase`, `rounded-sm`, blue/red 500 at low opacity borders, section labels like `// Riders`.
+- Static data is hoisted as constants at module top (`TEAM` in `app/page.tsx`, `NAV_LINKS` in Navbar).
+- API route returns `NextResponse.json`; errors → status 500 `{ error }`.
+- Mixed semicolon/quote style; no Prettier config. Match the surrounding file.
+
+## Env vars / secrets (names only)
+- `GEMINI_API_KEY` — read in `app/api/gemini/route.ts` at module load (non-null asserted; missing key is not validated). Set locally in an untracked `.env*` (gitignored via `.env*`).
+- `HEROKU_API_KEY` — GitHub Actions secret used by the deploy workflow.
+
+## Deployment
+- Push to `main` triggers `.github/workflows/deploy.yml`: builds Docker image with buildx, pushes to `registry.heroku.com/eyelady/web`, sets stack to container, releases `web`. Workflow forces Docker v2 manifests (`--provenance=false --sbom=false`, `oci-mediatypes=false`) because Heroku rejects OCI indexes — keep these flags.
+- Dockerfile: multi-stage; runner copies `.next/standalone`, `public`, `.next/static` and runs `node server.js` (port 3000 exposed).
+- Heroku app name: `eyelady`. Ensure `GEMINI_API_KEY` is set as a Heroku config var (not verifiable from the repo).
+
+## Gotchas
+- `npm run lint` fails on existing code: `react/jsx-no-comment-textnodes` (the `// Label` text in JSX in `app/page.tsx`, `app/map/page.tsx`, `app/video/page.tsx`) and `no-explicit-any` (`lib/parseKml.ts`, `app/api/gemini/route.ts`, `app/ail8d3/page.tsx`). Don't assume a lint failure is from your change; compare against this baseline.
+- `output: 'standalone'` means `next start` is not the intended prod entry; the container runs `node server.js`.
+- Dockerfile copies only `package.json` before `npm install`, so the lockfile is not used in the image build (unpinned installs).
+- `data/nwa_spots.kml` is read via `process.cwd()` — it must be present in the runtime image. The Dockerfile's runner stage copies only standalone output, `public` and static assets, so verify `data/` is traced/available if the AiL8d3 route misbehaves in production.
+- `lib/parseKml.ts` assumes `kml.Document[0].Folder[0]` (only the first folder) and every Placemark has a `Point`; it also `console.log`s on each request.
+- The Gemini route filters spots within 10 km of client-supplied `userLat/userLng` with no input validation, and interpolates the user prompt directly into the model prompt. Model list: `gemini-flash-latest`, falling back to `gemini-flash-lite-latest`, 3 attempts each on 503/429.
+- `app/testGeo` is a debug page; `components/igViewer.tsx` is deprecated and unused.
+- `tsconfig.tsbuildinfo`, `.next`, `next-env.d.ts` are generated; don't hand-edit.
+- README contains only contribution flow (feature branch → PR to `main`); pushes to `main` deploy to production.
