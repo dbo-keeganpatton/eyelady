@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { NextResponse } from "next/server";
 import { loadNwaSpots } from "@/lib/parseKml";
 import { distanceKm } from "@/lib/geo";
@@ -60,12 +60,22 @@ You must:
 If uncertain, respond in binary with: "We are moved by others"
 `
 
-const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
-const MAX_ATTEMPTS_PER_MODEL = 3;
+// Pinned IDs (not `-latest` aliases, which Google hot-swaps to newer, slower models).
+// Both are free-tier Flash-Lite models that support minimal thinking for low latency.
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+// One retry per model, then fail over: switching models beats waiting on an overloaded one.
+const MAX_ATTEMPTS_PER_MODEL = 2;
+const ATTEMPT_TIMEOUT_MS = 8_000;
+// Stay under Heroku's 30s router timeout so the client always gets our JSON.
+const TOTAL_DEADLINE_MS = 25_000;
+// Persona fallback (see system prompt) when the model returns no text, e.g. a safety block.
+const EMPTY_REPLY_FALLBACK = "We are moved by others";
 
+const isTimeout = (err: unknown) =>
+  err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
 const isTransient = (err: unknown) => {
   const status = (err as { status?: number })?.status;
-  return status === 503 || status === 429;
+  return status === 503 || status === 429 || isTimeout(err);
 };
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
@@ -87,27 +97,41 @@ const clean = (s: string | undefined, max: number) =>
 const bad = (error: string, status = 400) =>
   NextResponse.json({ error }, { status });
 
-// Retry transient overload errors with backoff, then fall back to the next model.
-async function generateWithRetry(genAI: GoogleGenerativeAI, prompt: string): Promise<string> {
+// Retry overload/rate-limit errors once per model; on timeout or empty output, go straight to
+// the next model. `clientSignal` aborts upstream work if the browser disconnects.
+async function generateWithRetry(ai: GoogleGenAI, prompt: string, clientSignal: AbortSignal): Promise<string> {
+  const deadline = AbortSignal.timeout(TOTAL_DEADLINE_MS);
   let lastErr: unknown;
-  for (const modelName of MODELS) {
-    const model = genAI.getGenerativeModel({
-      model: modelName,
-      systemInstruction: systemPromptText
-    });
+  let sawEmpty = false;
+  for (const model of MODELS) {
     for (let attempt = 0; attempt < MAX_ATTEMPTS_PER_MODEL; attempt++) {
+      if (clientSignal.aborted) throw clientSignal.reason;
+      if (deadline.aborted) throw lastErr ?? deadline.reason;
       try {
-        const result = await model.generateContent(prompt);
-        return result.response.text();
+        const res = await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            systemInstruction: systemPromptText,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+            abortSignal: AbortSignal.any([clientSignal, deadline, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)]),
+          },
+        });
+        const text = res.text;
+        if (text) return text;
+        sawEmpty = true;
+        console.warn(`Gemini ${model} returned no text (finishReason: ${res.candidates?.[0]?.finishReason})`);
+        break;
       } catch (err) {
         lastErr = err;
-        if (!isTransient(err)) throw err;
-        if (attempt < MAX_ATTEMPTS_PER_MODEL - 1) {
-          await sleep(500 * 2 ** attempt + Math.random() * 250);
-        }
+        if (clientSignal.aborted || !isTransient(err)) throw err;
+        console.warn(`Gemini ${model} attempt ${attempt + 1} failed:`, (err as Error).message);
+        if (isTimeout(err)) break;
+        if (attempt < MAX_ATTEMPTS_PER_MODEL - 1) await sleep(300 + Math.random() * 200);
       }
     }
   }
+  if (sawEmpty) return EMPTY_REPLY_FALLBACK;
   throw lastErr;
 }
 
@@ -188,17 +212,19 @@ ${JSON.stringify(prompt)}
 </user_message>
 `;
 
-    const text = await generateWithRetry(new GoogleGenerativeAI(apiKey), groundedPrompt);
+    const text = await generateWithRetry(new GoogleGenAI({ apiKey }), groundedPrompt, req.signal);
 
     return NextResponse.json({
       text,
       locationsUsed: nearby.map(s => s.name)
     });
   } catch (err) {
+    // Client went away; nobody is listening for a response.
+    if (req.signal.aborted) return new Response(null, { status: 499 });
     // Log details server-side only; never return upstream messages (may contain request details).
     console.error("Gemini error:", err);
     const status = (err as { status?: number })?.status;
-    if (status === 429 || status === 503) return bad("AiL8d3 is overloaded. Try again shortly.", 503);
+    if (status === 429 || status === 503 || isTimeout(err)) return bad("AiL8d3 is overloaded. Try again shortly.", 503);
     return bad("Internal error", 500);
   }
 }
