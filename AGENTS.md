@@ -57,3 +57,9 @@ There is no test runner/script.
 - `app/testGeo` is a debug page; `components/igViewer.tsx` is deprecated and unused.
 - `tsconfig.tsbuildinfo`, `.next`, `next-env.d.ts` are generated; don't hand-edit.
 - README contains only contribution flow (feature branch → PR to `main`); pushes to `main` deploy to production.
+
+## Theming & UI primitives
+- Each route has its own accent color: blue (home), amber (`/video`), red (`/map`), green (`/ail8d3`). Mapping lives in `components/ui/theme.tsx` (`ThemeShell`, `useAccent()`); the CSS variable `--accent` is set per `[data-theme]` in `app/globals.css`. Keep the hex values in both places in sync.
+- Use `text-accent`, `border-accent/25`, `bg-accent/10` etc. instead of hard-coded colors. Canvas code gets the hex from `useAccent()`.
+- Shared primitives: `components/ui/{Panel,SectionLabel,Button}`. Type utilities (`text-display`, `text-heading`, `text-body`, `text-caption`, `prose-sans`) are in `globals.css`.
+- `app/template.tsx` replays the page-enter animation on navigation. All motion must respect `prefers-reduced-motion`.

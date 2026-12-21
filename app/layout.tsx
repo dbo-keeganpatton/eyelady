@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import ps2 from "../public/ps2.png";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { ThemeShell } from "@/components/ui/theme";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Eyelady Skateboards",
     description: "All others are dissolved",
   },
@@ -38,21 +37,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}>
         <ThemeShell>
-          <div className="fixed inset-0 -z-10">
-            <Image
-              src={ps2}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              style={{ objectFit: "cover", opacity: 0.3 }}
-            />
-            <div className="absolute inset-0 bg-black/65" />
-          </div>
+          <div aria-hidden="true" className="fixed inset-0 -z-10 bg-atmosphere" />
 
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-3 focus:py-2 focus:bg-black focus:text-blue-400 font-mono text-xs"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-3 focus:py-2 focus:bg-black focus:text-accent focus:outline-2 focus:outline-accent font-mono text-xs"
           >
             Skip to content
           </a>
@@ -62,6 +51,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" className="flex-1 flex flex-col">
             {children}
           </main>
+
+          <Footer />
         </ThemeShell>
       </body>
     </html>

@@ -26,11 +26,75 @@ body {
   font-family: var(--font-geist-mono, monospace);
 }
 
+/* ------------------------------------------------------------------ *
+ * Typography scale (use these instead of ad-hoc text-xs/tracking combos)
+ *   text-display  hero / page title, mono, uppercase
+ *   text-heading  section headings, mono, uppercase
+ *   text-body     UI copy, mono
+ *   text-caption  labels, metadata, buttons-adjacent text, mono uppercase
+ *   prose-sans    long-form paragraphs: Geist Sans, relaxed leading, ~65ch
+ * Mono is for UI/labels; reserve prose-sans for multi-sentence reading text.
+ * ------------------------------------------------------------------ */
+@utility text-display {
+  font-family: var(--font-mono);
+  font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility text-heading {
+  font-family: var(--font-mono);
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@utility text-body {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+@utility text-caption {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+@utility prose-sans {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 65ch;
+}
+
+/* Page background: vignette + faint accent glow (place inside [data-theme]) */
+@utility bg-atmosphere {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.7) 100%),
+    var(--background);
+  transition: background 0.4s;
+}
+
+/* Page enter animation (applied by app/template.tsx; remounts per navigation).
+   No fill-mode forwards, so no lingering transform containing block. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@utility animate-page-in {
+  animation: page-in 0.35s ease-out backwards;
+}
+
 /* Thin scrollbar */
 ::-webkit-scrollbar { width: 3px; height: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.2); border-radius: 2px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(59, 130, 246, 0.45); }
+[data-theme] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 25%, transparent); }
 
 /* Text selection */
 ::selection { background: rgba(59, 130, 246, 0.3); color: #fff; }
