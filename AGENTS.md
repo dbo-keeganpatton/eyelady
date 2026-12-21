@@ -6,9 +6,9 @@ Marketing/community site for Eyelady Skateboards (eyelady.net). Pages: home (her
 ## Tech stack
 - Next.js `^16.1.1` (App Router, `output: 'standalone'`), React `19.2.1`, TypeScript `^5` (`strict`)
 - Tailwind CSS `^4` via `@tailwindcss/postcss` (`app/globals.css`, no tailwind config file)
-- `@google/generative-ai ^0.24.1` (Gemini), `xml2js ^0.6.2` (KML parsing)
+- `@google/genai ^3.12.0` (Gemini), `xml2js ^0.6.2` (KML parsing)
 - ESLint 9 flat config (`eslint.config.mjs`: `eslint-config-next` core-web-vitals + typescript; note config pkg is pinned `16.0.8`)
-- Node 20 (Dockerfile uses `node:20-alpine`). npm (`package-lock.json`). `flake.nix` is an unused "hello" stub.
+- Node 22+ (`engines` in package.json; Dockerfile uses `node:22-alpine`, required by `@google/genai`). npm (`package-lock.json`). `flake.nix` is an unused "hello" stub.
 
 ## Directory layout
 - `app/` — routes: `page.tsx` (home), `map/`, `video/`, `ail8d3/` (chat UI, client), `testGeo/` (geolocation debug page), `api/gemini/route.ts` (POST), `layout.tsx`, `globals.css`
@@ -21,7 +21,7 @@ Marketing/community site for Eyelady Skateboards (eyelady.net). Pages: home (her
 ## Commands
 | Task | Command | Status |
 |---|---|---|
-| Install | `npm install` (Dockerfile uses `npm install`; `npm ci` also viable with the lockfile) | |
+| Install | `npm install` locally; Dockerfile uses `npm ci` with the lockfile | |
 | Dev | `npm run dev` | exists |
 | Build | `npm run build` | exists |
 | Start (prod) | `npm start` (see gotcha re: standalone) | exists |
@@ -50,10 +50,10 @@ There is no test runner/script.
 ## Gotchas
 - `npm run lint` fails on existing code: `react/jsx-no-comment-textnodes` (the `// Label` text in JSX in `app/page.tsx`, `app/map/page.tsx`, `app/video/page.tsx`) and `no-explicit-any` (`lib/parseKml.ts`, `app/api/gemini/route.ts`, `app/ail8d3/page.tsx`). Don't assume a lint failure is from your change; compare against this baseline.
 - `output: 'standalone'` means `next start` is not the intended prod entry; the container runs `node server.js`.
-- Dockerfile copies only `package.json` before `npm install`, so the lockfile is not used in the image build (unpinned installs).
+- Docker build runs `npm ci`; keep `package-lock.json` in sync with `package.json`.
 - `data/nwa_spots.kml` is read via `process.cwd()` — it must be present in the runtime image. The Dockerfile's runner stage copies only standalone output, `public` and static assets, so verify `data/` is traced/available if the AiL8d3 route misbehaves in production.
 - `lib/parseKml.ts` assumes `kml.Document[0].Folder[0]` (only the first folder) and every Placemark has a `Point`; it also `console.log`s on each request.
-- The Gemini route filters spots within 10 km of client-supplied `userLat/userLng` with no input validation, and interpolates the user prompt directly into the model prompt. Model list: `gemini-flash-latest`, falling back to `gemini-flash-lite-latest`, 3 attempts each on 503/429.
+- Gemini route (`app/api/gemini/route.ts`): validates input, sends nearby KML spots (10 km) as delimited JSON. Models are pinned (`gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`) with minimal thinking; don't switch to `-latest` aliases (Google hot-swaps them to slower models). Retries: 2 attempts/model on 503/429, immediate fallback on timeout (8s/attempt, 25s total to stay under Heroku's 30s limit).
 - `app/testGeo` is a debug page; `components/igViewer.tsx` is deprecated and unused.
 - `tsconfig.tsbuildinfo`, `.next`, `next-env.d.ts` are generated; don't hand-edit.
 - README contains only contribution flow (feature branch → PR to `main`); pushes to `main` deploy to production.

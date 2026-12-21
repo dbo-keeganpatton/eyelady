@@ -1,5 +1,5 @@
 # --- Build ---
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Use the lockfile for reproducible installs
@@ -10,7 +10,7 @@ COPY . .
 RUN npm run build
 
 # --- Production Image ---
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
