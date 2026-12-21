@@ -53,6 +53,8 @@ export default function SpinningCube({
     let angle = 0;
     const dz = 1;
     let last = performance.now();
+    let raf = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const clear = () => {
       ctx.clearRect(0, 0, size, size);
@@ -111,15 +113,17 @@ export default function SpinningCube({
         }
       }
 
-      requestAnimationFrame(frame);
+      if (!reduceMotion) raf = requestAnimationFrame(frame);
     };
 
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
   }, [size, color, speed]);
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       style={{ width: size, height: size }}
       className={`
         shrink-0 select-none pointer-events-none

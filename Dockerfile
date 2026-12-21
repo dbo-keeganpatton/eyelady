@@ -1,36 +1,32 @@
-# Base image for building the application
+# --- Build ---
 FROM node:20-alpine AS builder
-
-# Set the working directory inside the container
 WORKDIR /app
 
-# Copy package.json and package-lock.json (or yarn.lock) to install dependencies
-COPY package.json ./
+# Use the lockfile for reproducible installs
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Install dependencies
-RUN npm install 
-
-# Copy the rest of the application code
 COPY . .
-
-# Build the Next.js application
-RUN npm run build 
+RUN npm run build
 
 # --- Production Image ---
 FROM node:20-alpine AS runner
-
 WORKDIR /app
 
-# Set environment variables for Next.js
 ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV HOSTNAME=0.0.0.0
 
-# Copy the standalone build from the builder stage
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/static ./.next/static
+RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 
-# Expose the port Next.js runs on (default 3000)
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# KML is read at runtime via process.cwd()/data; copy explicitly as a safeguard
+COPY --from=builder --chown=nextjs:nodejs /app/data ./data
+
+USER nextjs
+
+# Heroku injects PORT at runtime; server.js honors it
 EXPOSE 3000
-
-# Command to start the Next.js application
 CMD ["node", "server.js"]
