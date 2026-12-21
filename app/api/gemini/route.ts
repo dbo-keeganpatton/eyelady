@@ -61,6 +61,36 @@ You must:
 If uncertain, respond in binary with: "We are moved by others"
 `
 
+const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+const MAX_ATTEMPTS_PER_MODEL = 3;
+
+const isTransient = (err: any) => err?.status === 503 || err?.status === 429;
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+// Retry transient overload errors with backoff, then fall back to the next model.
+async function generateWithRetry(prompt: string): Promise<string> {
+  let lastErr: unknown;
+  for (const modelName of MODELS) {
+    const model = genAI.getGenerativeModel({
+      model: modelName,
+      systemInstruction: systemPromptText
+    });
+    for (let attempt = 0; attempt < MAX_ATTEMPTS_PER_MODEL; attempt++) {
+      try {
+        const result = await model.generateContent(prompt);
+        return result.response.text();
+      } catch (err) {
+        lastErr = err;
+        if (!isTransient(err)) throw err;
+        if (attempt < MAX_ATTEMPTS_PER_MODEL - 1) {
+          await sleep(500 * 2 ** attempt + Math.random() * 250);
+        }
+      }
+    }
+  }
+  throw lastErr;
+}
+
 export async function POST(req: Request) {
   try {
     const { prompt, userLat, userLng } = await req.json();
@@ -90,16 +120,10 @@ export async function POST(req: Request) {
       "${prompt}"
       `;
 
-    const model = genAI.getGenerativeModel({
-      model: "gemini-flash-latest",
-      systemInstruction: systemPromptText
-    });
-
-    const result = await model.generateContent(groundedPrompt);
-    const response = await result.response;
+    const text = await generateWithRetry(groundedPrompt);
 
     return NextResponse.json({
-      text: response.text(),
+      text,
       locationsUsed: nearby.map(s => s.name)
     });
   } catch (err: any) {
