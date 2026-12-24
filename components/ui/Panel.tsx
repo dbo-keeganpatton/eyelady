@@ -9,7 +9,7 @@ export default function Panel({ filled = false, className = "", children, ...res
     <div
       {...rest}
       className={`border border-accent/25 rounded-sm shadow-xl shadow-black/60 overflow-hidden transition-colors duration-300 hover:border-accent/50 ${
-        filled ? "bg-black/40" : ""
+        filled ? "season-solid bg-black/40" : ""
       } ${className}`}
     >
       {children}

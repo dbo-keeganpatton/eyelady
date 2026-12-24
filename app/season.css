@@ -1,0 +1,150 @@
+/* Seasonal themes. Everything here is inert until <html> has a data-season, which lib/season.ts sets by date.
+   To preview one, run this in the browser console: document.documentElement.dataset.season = "new-year"
+   Page accents stay as they are; the lights and fireworks borrow the same four colors. */
+
+/* ---- Pieces, hidden outside a season ---- */
+.season-sky,
+.season-garland,
+.season-hat,
+.season-text-christmas,
+.season-text-new-year { display: none; }
+
+[data-season="christmas"] .season-text-christmas,
+[data-season="new-year"] .season-text-new-year { display: inline; }
+
+/* Behind the content, and below the navbar so its backdrop blur has nothing moving to redraw */
+[data-season] .season-sky {
+  display: block;
+  position: fixed;
+  inset: 53px 0 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Solid backing for photos and text boxes that are normally see-through */
+[data-season] .season-solid { background-color: #050505; }
+
+/* ---- Falling snow / digits: three depths, each moving down by exactly one tile ---- */
+.season-fall {
+  position: absolute;
+  inset: calc(-1 * var(--tile)) 0 0;
+  background-size: var(--tile) var(--tile);
+  animation: season-fall var(--speed) linear infinite;
+}
+.season-fall-far  { --tile: 220px; --speed: 24s; opacity: 0.35; }
+.season-fall-mid  { --tile: 320px; --speed: 20s; opacity: 0.35; }
+.season-fall-near { --tile: 460px; --speed: 18s; opacity: 0.4; }
+
+@keyframes season-fall {
+  to { transform: translateY(var(--tile)); }
+}
+
+[data-season="christmas"] .season-fall-far  { background-image: url("/season/snow-far.svg"); }
+[data-season="christmas"] .season-fall-mid  { background-image: url("/season/snow-mid.svg"); }
+[data-season="christmas"] .season-fall-near { background-image: url("/season/snow-near.svg"); }
+[data-season="new-year"] .season-fall-far   { background-image: url("/season/digits-far.svg"); }
+[data-season="new-year"] .season-fall-mid   { background-image: url("/season/digits-mid.svg"); }
+[data-season="new-year"] .season-fall-near  { background-image: url("/season/digits-near.svg"); }
+
+/* ---- Garland under the navbar: a wire, plus two sets of lights that take turns ---- */
+[data-season] .season-garland {
+  display: block;
+  position: relative;
+  flex: none;
+  height: 28px;
+  background: url("/season/wire.svg") repeat-x;
+  pointer-events: none;
+}
+[data-season] .season-garland::before,
+[data-season] .season-garland::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  animation: season-twinkle 2.4s ease-in-out infinite alternate;
+}
+[data-season] .season-garland::after { animation-delay: -2.4s; }
+[data-season="christmas"] .season-garland::before { background: url("/season/bulbs-a.svg") repeat-x; }
+[data-season="christmas"] .season-garland::after  { background: url("/season/bulbs-b.svg") repeat-x; }
+[data-season="new-year"] .season-garland::before  { background: url("/season/flags-a.svg") repeat-x; }
+[data-season="new-year"] .season-garland::after   { background: url("/season/flags-b.svg") repeat-x; }
+
+@keyframes season-twinkle {
+  from { opacity: 1; }
+  to   { opacity: 0.35; }
+}
+
+/* ---- Hats: on the first E of the wordmark, and on the spinning cube in the navbar ---- */
+[data-season] .season-hat {
+  display: block;
+  position: absolute;
+  background: center bottom / contain no-repeat;
+  pointer-events: none;
+}
+[data-season="christmas"] .season-hat { background-image: url("/season/santa-hat.svg"); }
+[data-season="new-year"] .season-hat  { background-image: url("/season/party-hat.svg"); }
+.season-hat-wordmark {
+  top: -0.28em;
+  left: -0.24em;
+  width: 0.68em;
+  height: 0.5em;
+  transform: rotate(-14deg);
+}
+[data-season="new-year"] .season-hat-wordmark { top: -0.35em; }
+.season-hat-cube {
+  top: 3px;
+  left: 6px;
+  width: 18px;
+  height: 14px;
+}
+
+/* ---- Christmas: snow settled on the video and the footer ---- */
+[data-season="christmas"] .season-drift { position: relative; }
+[data-season="christmas"] .season-drift::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 12px;
+  background: url("/season/drift.svg") repeat-x;
+  pointer-events: none;
+}
+
+/* ---- New Year's: gold wordmark and fireworks ---- */
+[data-season="new-year"] .season-wordmark {
+  color: #fcd34d;
+  text-shadow: 0 0 32px rgba(252, 211, 77, 0.35);
+}
+.season-burst { display: none; }
+[data-season="new-year"] .season-burst {
+  display: block;
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  background: center / contain no-repeat;
+  opacity: 0;
+  animation: season-burst 7s ease-out var(--delay, 0s) infinite;
+}
+[data-season="new-year"] .season-burst-1 { top: 2%;  left: max(-110px, calc(50% - 510px)); background-image: url("/season/burst-gold.svg"); }
+[data-season="new-year"] .season-burst-2 { top: 20%; right: -30px; --delay: -1.8s; background-image: url("/season/burst-red.svg"); }
+[data-season="new-year"] .season-burst-3 { top: 48%; left: -30px;  --delay: -3.5s; background-image: url("/season/burst-green.svg"); }
+[data-season="new-year"] .season-burst-4 { top: 0;   right: max(-110px, calc(50% - 510px)); --delay: -5.2s; background-image: url("/season/burst-blue.svg"); }
+
+@keyframes season-burst {
+  0%   { opacity: 0;   transform: scale(0.1); }
+  6%   { opacity: 0.7; }
+  25%  { opacity: 0;   transform: scale(1); }
+  100% { opacity: 0;   transform: scale(1); }
+}
+
+/* ---- Less motion: the same scene, held still ---- */
+@media (prefers-reduced-motion: reduce) {
+  .season-fall,
+  [data-season] .season-garland::before,
+  [data-season] .season-garland::after { animation: none; }
+  [data-season="new-year"] .season-burst { animation: none; opacity: 0.25; }
+}
+
+@media print {
+  [data-season] .season-sky,
+  [data-season] .season-garland,
+  [data-season] .season-hat { display: none; }
+}
