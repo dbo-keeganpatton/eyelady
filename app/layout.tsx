@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./season.css";
 import Navbar from "@/components/Navbar";
+import ChristmasPresent from "@/components/ChristmasPresent";
 import Footer from "@/components/Footer";
 import { SeasonGarland, SeasonSky } from "@/components/SeasonDecor";
 import { ThemeShell } from "@/components/ui/theme";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
 
           <Footer />
+          <ChristmasPresent />
         </ThemeShell>
       </body>
     </html>
