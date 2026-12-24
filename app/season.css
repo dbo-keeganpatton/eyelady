@@ -108,6 +108,85 @@
   pointer-events: none;
 }
 
+/* ---- Christmas: a present to open, in the corner (components/ChristmasPresent.tsx) ---- */
+.present {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none; /* only the two buttons take clicks */
+  animation: present-drop 1s 0.6s backwards;
+}
+.present button { pointer-events: auto; cursor: pointer; }
+.present-box {
+  position: relative;
+  width: 96px;
+  transform-origin: 50% 100%;
+  animation: present-wiggle 4s 2.4s ease-in-out infinite;
+}
+.present-box svg { display: block; position: relative; width: 100%; height: auto; overflow: visible; }
+.present-box:hover .present-lid { transform: translateY(-4px); }
+.present-lid { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.2s; }
+.present-burst { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.present-label { display: flex; align-items: center; padding-left: 0.75rem; white-space: nowrap; }
+
+/* Room to scroll the footer links clear of the present on screens too narrow for a side gutter */
+@media (max-width: 90rem) {
+  body:has(.present) footer { padding-bottom: 11rem; }
+}
+
+.present-open .present-box { animation: none; }
+.present-open .present-lid,
+.present-open .present-box:hover .present-lid {
+  transform: translate(-60px, 25px) rotate(-68deg); /* leaning on the box, clear of the surprise */
+  animation: present-lid 0.6s ease-out backwards;
+}
+.present-open .present-burst { animation: present-burst 0.8s 0.15s ease-out; }
+/* Sits behind the box, so it comes up from inside */
+.present-prize {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  font-size: 64px;
+  line-height: 1;
+  animation: present-rise 0.8s 0.2s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+@keyframes present-drop {
+  0%   { transform: translateY(-100vh); animation-timing-function: ease-in; }
+  55%  { transform: translateY(0); animation-timing-function: ease-out; }
+  72%  { transform: translateY(-28px); animation-timing-function: ease-in; }
+  88%  { transform: translateY(0); animation-timing-function: ease-out; }
+  94%  { transform: translateY(-6px); }
+  100% { transform: translateY(0); }
+}
+@keyframes present-wiggle {
+  0%, 86%, 100% { transform: rotate(0); }
+  89%, 95% { transform: rotate(-6deg); }
+  92%, 98% { transform: rotate(6deg); }
+}
+@keyframes present-lid {
+  0%  { transform: none; }
+  45% { transform: translate(-34px, -50px) rotate(-30deg); }
+}
+@keyframes present-burst {
+  0%   { opacity: 0; transform: scale(0.4); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes present-rise {
+  from { opacity: 0; transform: translateY(80px) scale(0.2); }
+}
+
 /* ---- New Year's: gold wordmark and fireworks ---- */
 [data-season="new-year"] .season-wordmark {
   color: #fcd34d;
@@ -139,12 +218,16 @@
 @media (prefers-reduced-motion: reduce) {
   .season-fall,
   [data-season] .season-garland::before,
-  [data-season] .season-garland::after { animation: none; }
+  [data-season] .season-garland::after,
+  .present,
+  .present *,
+  .present-open .present-lid { animation: none !important; }
   [data-season="new-year"] .season-burst { animation: none; opacity: 0.25; }
 }
 
 @media print {
   [data-season] .season-sky,
   [data-season] .season-garland,
-  [data-season] .season-hat { display: none; }
+  [data-season] .season-hat,
+  .present { display: none; }
 }

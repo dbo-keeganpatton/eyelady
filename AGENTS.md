@@ -68,5 +68,6 @@ There is no test runner/script.
 - `lib/season.ts` holds the schedule (US Central, start included, end not) and the inline script that the layout puts in `<head>`. The script sets `data-season` on `<html>` in the visitor's browser, so themes change on their dates with no deploy and pages stay prerendered.
 - `app/season.css` styles each season off that attribute; `components/SeasonDecor.tsx` holds the decoration and `public/season/` its SVGs. With no `data-season` nothing applies and the site looks as usual.
 - Current run: Christmas until Dec 31, 2026, then New Year's through Jan 2, 2027. It is one-time; add rows to `SCHEDULE` to run it again.
+- `components/ChristmasPresent.tsx`: a present in the corner on each full page load, Christmas only. Opening it picks a random emoji or image from `SURPRISES`. Closing it unopened keeps it away for that browser tab's session. Images are Tabler Icons (MIT) in `public/season/gifts/`.
 - Page accents don't change with the season. Decoration stays behind the content or in its own space, never over the video, map or chat.
 - Preview from the browser console: `document.documentElement.dataset.season = "new-year"` (or `"christmas"`).
