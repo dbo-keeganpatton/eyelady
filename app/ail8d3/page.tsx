@@ -172,7 +172,7 @@ export default function Ail8d3() {
 
         {/* Conversation */}
         {(turns.length > 0 || loading) && (
-          <div className="border border-accent/25 rounded-sm bg-black/40 overflow-hidden">
+          <div className="season-solid border border-accent/25 rounded-sm bg-black/40 overflow-hidden">
             <div className="px-3 py-1.5 border-b border-accent/15 flex items-center justify-between gap-2">
               <p className="font-mono text-xs text-accent/70 tracking-widest uppercase">{'// log'}</p>
               <button

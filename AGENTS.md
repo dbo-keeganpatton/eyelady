@@ -13,7 +13,7 @@ Marketing/community site for Eyelady Skateboards (eyelady.net). Pages: home (her
 ## Directory layout
 - `app/` — routes: `page.tsx` (home), `map/`, `video/`, `ail8d3/` (chat UI, client), `testGeo/` (geolocation debug page), `api/gemini/route.ts` (POST), `layout.tsx`, `globals.css`
 - `components/` — `Navbar`, `frontPageVideo`, `eyeladyText`, `spinningCube`, `spinningSphere`, `igViewer` (marked DEPRECATED, unused)
-- `lib/` — `geo.ts` (`distanceKm`, haversine), `parseKml.ts` (`loadNwaSpots`, `MapLocation` type)
+- `lib/` — `geo.ts` (`distanceKm`, haversine), `parseKml.ts` (`loadNwaSpots`, `MapLocation` type), `season.ts` (seasonal theme schedule)
 - `data/nwa_spots.kml` — spot data read at request time from `process.cwd()/data`
 - `public/` — rider photos, SVG icons, `ps2.png` background
 - `.github/workflows/deploy.yml` — Heroku deploy
@@ -63,3 +63,10 @@ There is no test runner/script.
 - Use `text-accent`, `border-accent/25`, `bg-accent/10` etc. instead of hard-coded colors. Canvas code gets the hex from `useAccent()`.
 - Shared primitives: `components/ui/{Panel,SectionLabel,Button}`. Type utilities (`text-display`, `text-heading`, `text-body`, `text-caption`, `prose-sans`) are in `globals.css`.
 - `app/template.tsx` replays the page-enter animation on navigation. All motion must respect `prefers-reduced-motion`.
+
+## Seasonal themes
+- `lib/season.ts` holds the schedule (US Central, start included, end not) and the inline script that the layout puts in `<head>`. The script sets `data-season` on `<html>` in the visitor's browser, so themes change on their dates with no deploy and pages stay prerendered.
+- `app/season.css` styles each season off that attribute; `components/SeasonDecor.tsx` holds the decoration and `public/season/` its SVGs. With no `data-season` nothing applies and the site looks as usual.
+- Current run: Christmas until Dec 31, 2026, then New Year's through Jan 2, 2027. It is one-time; add rows to `SCHEDULE` to run it again.
+- Page accents don't change with the season. Decoration stays behind the content or in its own space, never over the video, map or chat.
+- Preview from the browser console: `document.documentElement.dataset.season = "new-year"` (or `"christmas"`).

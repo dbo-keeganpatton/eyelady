@@ -10,7 +10,7 @@ const FOOTER_LINKS = [
 // No social/profile URLs are defined in the repo, so no social icons here.
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-accent/20 bg-black/50 px-4 py-6">
+    <footer className="season-drift mt-auto border-t border-accent/20 bg-black/50 px-4 py-6">
       <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-caption text-accent/70">
           <span aria-hidden="true" className="text-accent/40">{"$ "}</span>

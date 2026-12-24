@@ -16,7 +16,7 @@ export default function Riders({ team }: { team: Rider[] }) {
           <li
             key={name}
             tabIndex={0}
-            className="group relative flex-none snap-start w-28 aspect-[7/10] md:w-auto overflow-hidden border border-white/5 rounded-sm hover:border-accent/40 focus-visible:border-accent/60 transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="season-solid group relative flex-none snap-start w-28 aspect-[7/10] md:w-auto overflow-hidden border border-white/5 rounded-sm hover:border-accent/40 focus-visible:border-accent/60 transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Image
               src={src}

@@ -1,12 +1,17 @@
 export default function BrandHeader() {
   return (
     <header className="flex flex-col items-center text-center gap-2 py-2">
-      <h1 className="font-mono font-bold uppercase text-accent text-4xl sm:text-6xl lg:text-7xl tracking-[0.3em] pl-[0.3em]">
+      <h1 className="season-wordmark font-mono font-bold uppercase text-accent text-4xl sm:text-6xl lg:text-7xl tracking-[0.3em] pl-[0.3em]">
         <span className="sr-only">Eyelady Skateboards</span>
-        <span aria-hidden="true">Eyelady</span>
+        <span aria-hidden="true" className="relative inline-block">
+          <span className="season-hat season-hat-wordmark" />
+          Eyelady
+        </span>
       </h1>
       <p className="font-mono text-xs sm:text-sm tracking-widest uppercase text-white/60">
-        All others are dissolved
+        <span className="season-text-christmas">Merry Christmas. </span>
+        <span className="season-text-new-year">Happy New Year. </span>
+        <span className="inline-block">All others are dissolved</span>
       </p>
     </header>
   );

@@ -26,9 +26,11 @@ export default function Home() {
       <BrandHeader />
 
       {/* Hero Video */}
-      <Panel className="w-full aspect-video">
-        <FrontPageVideo />
-      </Panel>
+      <div className="season-drift">
+        <Panel className="w-full aspect-video">
+          <FrontPageVideo />
+        </Panel>
+      </div>
 
       <Riders team={TEAM} />
 

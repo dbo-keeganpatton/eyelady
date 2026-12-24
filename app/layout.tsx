@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./season.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { SeasonGarland, SeasonSky } from "@/components/SeasonDecor";
 import { ThemeShell } from "@/components/ui/theme";
+import { seasonScript } from "@/lib/season";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -34,10 +37,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The script below adds data-season to <html> before React hydrates, hence suppressHydrationWarning.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: seasonScript }} />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}>
         <ThemeShell>
           <div aria-hidden="true" className="fixed inset-0 -z-10 bg-atmosphere" />
+          <SeasonSky />
 
           <a
             href="#main"
@@ -47,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
 
           <Navbar />
+          <SeasonGarland />
 
           <main id="main" className="flex-1 flex flex-col">
             {children}

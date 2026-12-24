@@ -17,8 +17,9 @@ export default function Navbar() {
 
   return (
     <nav aria-label="Main" className="sticky top-0 z-50 flex items-center gap-3 px-4 py-1 border-b border-accent/20 bg-black/60 backdrop-blur-md">
-      <Link href="/" aria-label="Eyelady home" className="flex min-h-11 items-center gap-2 shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <Link href="/" aria-label="Eyelady home" className="relative flex min-h-11 items-center gap-2 shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <SpinningCube color={hex} size={30} speed={0.8} />
+        <span aria-hidden="true" className="season-hat season-hat-cube" />
         <span className="font-mono text-xs font-bold text-accent tracking-widest">
           $EYELADY
         </span>
