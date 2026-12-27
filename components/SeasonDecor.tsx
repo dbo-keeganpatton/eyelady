@@ -1,7 +1,7 @@
 // Decoration for the seasonal themes. All of it is hidden unless <html> has a `data-season` (see lib/season.ts), and
 // app/season.css decides what each piece looks like in each season.
 
-/** Snow, falling digits and fireworks, fixed behind the page content. */
+/** Snow, falling digits, hearts and shamrocks, and fireworks, fixed behind the page content. */
 export function SeasonSky() {
   return (
     <div aria-hidden="true" className="season-sky">
