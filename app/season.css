@@ -1,16 +1,21 @@
 /* Seasonal themes. Everything here is inert until <html> has a data-season, which lib/season.ts sets by date.
    To preview one, run this in the browser console: document.documentElement.dataset.season = "new-year"
-   Page accents stay as they are; the lights and fireworks borrow the same four colors. */
+   Seasons: christmas, new-year, valentines, st-patricks.
+   Page accents stay as they are; the decoration uses each season's own colors. */
 
 /* ---- Pieces, hidden outside a season ---- */
 .season-sky,
 .season-garland,
 .season-hat,
 .season-text-christmas,
-.season-text-new-year { display: none; }
+.season-text-new-year,
+.season-text-valentines,
+.season-text-st-patricks { display: none; }
 
 [data-season="christmas"] .season-text-christmas,
-[data-season="new-year"] .season-text-new-year { display: inline; }
+[data-season="new-year"] .season-text-new-year,
+[data-season="valentines"] .season-text-valentines,
+[data-season="st-patricks"] .season-text-st-patricks { display: inline; }
 
 /* Behind the content, and below the navbar so its backdrop blur has nothing moving to redraw */
 [data-season] .season-sky {
@@ -45,6 +50,12 @@
 [data-season="new-year"] .season-fall-far   { background-image: url("/season/digits-far.svg"); }
 [data-season="new-year"] .season-fall-mid   { background-image: url("/season/digits-mid.svg"); }
 [data-season="new-year"] .season-fall-near  { background-image: url("/season/digits-near.svg"); }
+[data-season="valentines"] .season-fall-far   { background-image: url("/season/hearts-far.svg"); }
+[data-season="valentines"] .season-fall-mid   { background-image: url("/season/hearts-mid.svg"); }
+[data-season="valentines"] .season-fall-near  { background-image: url("/season/hearts-near.svg"); }
+[data-season="st-patricks"] .season-fall-far  { background-image: url("/season/shamrocks-far.svg"); }
+[data-season="st-patricks"] .season-fall-mid  { background-image: url("/season/shamrocks-mid.svg"); }
+[data-season="st-patricks"] .season-fall-near { background-image: url("/season/shamrocks-near.svg"); }
 
 /* ---- Garland under the navbar: a wire, plus two sets of lights that take turns ---- */
 [data-season] .season-garland {
@@ -67,6 +78,10 @@
 [data-season="christmas"] .season-garland::after  { background: url("/season/bulbs-b.svg") repeat-x; }
 [data-season="new-year"] .season-garland::before  { background: url("/season/flags-a.svg") repeat-x; }
 [data-season="new-year"] .season-garland::after   { background: url("/season/flags-b.svg") repeat-x; }
+[data-season="valentines"] .season-garland::before  { background: url("/season/hearts-a.svg") repeat-x; }
+[data-season="valentines"] .season-garland::after   { background: url("/season/hearts-b.svg") repeat-x; }
+[data-season="st-patricks"] .season-garland::before { background: url("/season/bunting-a.svg") repeat-x; }
+[data-season="st-patricks"] .season-garland::after  { background: url("/season/bunting-b.svg") repeat-x; }
 
 @keyframes season-twinkle {
   from { opacity: 1; }
@@ -82,6 +97,8 @@
 }
 [data-season="christmas"] .season-hat { background-image: url("/season/santa-hat.svg"); }
 [data-season="new-year"] .season-hat  { background-image: url("/season/party-hat.svg"); }
+[data-season="valentines"] .season-hat  { background-image: url("/season/halo-hat.svg"); }
+[data-season="st-patricks"] .season-hat { background-image: url("/season/leprechaun-hat.svg"); }
 .season-hat-wordmark {
   top: -0.28em;
   left: -0.24em;
@@ -90,6 +107,8 @@
   transform: rotate(-14deg);
 }
 [data-season="new-year"] .season-hat-wordmark { top: -0.35em; }
+[data-season="valentines"] .season-hat-wordmark { top: -0.3em; left: -0.2em; transform: rotate(-8deg); }
+[data-season="st-patricks"] .season-hat-wordmark { top: -0.45em; left: -0.2em; height: 0.62em; transform: rotate(-10deg); }
 .season-hat-cube {
   top: 3px;
   left: 6px;
@@ -192,6 +211,16 @@
   color: #fcd34d;
   text-shadow: 0 0 32px rgba(252, 211, 77, 0.35);
 }
+/* ---- Valentine's Day and St. Patrick's Day: tinted wordmark ---- */
+[data-season="valentines"] .season-wordmark {
+  color: #f9a8d4;
+  text-shadow: 0 0 32px rgba(244, 114, 182, 0.35);
+}
+[data-season="st-patricks"] .season-wordmark {
+  color: #4ade80;
+  text-shadow: 0 0 32px rgba(34, 197, 94, 0.35);
+}
+
 .season-burst { display: none; }
 [data-season="new-year"] .season-burst {
   display: block;
